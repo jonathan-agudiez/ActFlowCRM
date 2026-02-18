@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+  --bg: 255 255 255;
+  --fg: 17 24 39;
+}
+
+/* Smooth techy feel */
+*{ -webkit-tap-highlight-color: transparent; }
+
+.gradient-mesh{
+  background:
+    radial-gradient(1200px 600px at 10% 0%, rgba(59,130,246,.14), transparent 55%),
+    radial-gradient(1000px 500px at 90% 10%, rgba(168,85,247,.12), transparent 50%),
+    radial-gradient(900px 500px at 60% 90%, rgba(16,185,129,.10), transparent 55%),
+    #fff;
+}
+
+.card{
+  @apply rounded-2xl border border-gray-200 bg-white shadow-soft;
+}
+
+.btn{
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition;
+}
+
+.btn-primary{
+  @apply btn bg-gray-900 text-white hover:bg-gray-800;
+}
+
+.btn-ghost{
+  @apply btn bg-transparent text-gray-700 hover:bg-gray-100;
+}
+
+.input{
+  @apply w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-gray-400;
+}
+
+.badge{
+  @apply inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold;
+}
+.badge-ok{
+  @apply bg-emerald-50 text-emerald-700;
+}
+.badge-warn{
+  @apply bg-amber-50 text-amber-800;
+}

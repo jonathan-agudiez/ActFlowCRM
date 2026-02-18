@@ -1,0 +1,93 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    entrypoint: ["/entrypoint.sh"]
+    command: ["api"]
+    ports:
+      - "8080:8000"
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      TENANT_STRICT: "true"
+      QUEUE_CONNECTION: redis
+      CACHE_DRIVER: redis
+      LOG_CHANNEL: stderr
+      DB_HOST: db
+      DB_DATABASE: ${DB_DATABASE:-actflow}
+      DB_USERNAME: ${DB_USERNAME:-actflow}
+      DB_PASSWORD: ${DB_PASSWORD:-change-me}
+    volumes:
+      - api_storage:/var/www/html/storage
+    depends_on:
+      - db
+      - redis
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    entrypoint: ["/entrypoint.sh"]
+    command: ["scheduler"]
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      TENANT_STRICT: "true"
+      QUEUE_CONNECTION: redis
+      CACHE_DRIVER: redis
+      LOG_CHANNEL: stderr
+      DB_HOST: db
+      DB_DATABASE: ${DB_DATABASE:-actflow}
+      DB_USERNAME: ${DB_USERNAME:-actflow}
+      DB_PASSWORD: ${DB_PASSWORD:-change-me}
+    volumes:
+      - api_storage:/var/www/html/storage
+    depends_on:
+      - api
+      - db
+      - redis
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    entrypoint: ["/entrypoint.sh"]
+    command: ["worker"]
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      TENANT_STRICT: "true"
+      QUEUE_CONNECTION: redis
+      CACHE_DRIVER: redis
+      LOG_CHANNEL: stderr
+      DB_HOST: db
+      DB_DATABASE: ${DB_DATABASE:-actflow}
+      DB_USERNAME: ${DB_USERNAME:-actflow}
+      DB_PASSWORD: ${DB_PASSWORD:-change-me}
+    volumes:
+      - api_storage:/var/www/html/storage
+    depends_on:
+      - api
+      - db
+      - redis
+
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-change-me}
+      MARIADB_DATABASE: ${DB_DATABASE:-actflow}
+      MARIADB_USER: ${DB_USERNAME:-actflow}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-change-me}
+    volumes:
+      - db_data:/var/lib/mysql
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+
+volumes:
+  db_data:
+  api_storage:
+  redis_data:

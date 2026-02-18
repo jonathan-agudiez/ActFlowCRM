@@ -1,0 +1,31 @@
+{
+  email {$ACME_EMAIL}
+  # Issue certificates for custom domains/subdomains only when the backend authorizes them.
+  on_demand_tls {
+    ask http://api:8000/api/tls/ask
+  }
+}
+
+:80 {
+  redir https://{host}{uri} permanent
+}
+
+:443 {
+  tls {
+    on_demand
+  }
+
+  encode zstd gzip
+
+  @api path /api/*
+
+  handle @api {
+    reverse_proxy api:8000
+  }
+
+  handle {
+    root * /srv
+    try_files {path} /index.html
+    file_server
+  }
+}
